@@ -13,6 +13,8 @@
 
 *Two autonomous agents — a Data Owner and a Data Broker — negotiate the sale of a dataset through a structured argumentation-based protocol, each powered by an independent reasoning engine.*
 
+[Version francaise](README.fr.md)
+
 </div>
 
 ---
