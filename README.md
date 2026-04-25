@@ -167,8 +167,8 @@ Quality classes: **High** >= 7 / **Medium** [4, 7) / **Low** < 4
 
 **1. Clone the repository**
 ```bash
-git clone https://github.com/thmsgo18/Broken-vs-Owner.git
-cd Broken-vs-Owner
+git clone https://github.com/thmsgo18/Data-Broker-vs-Data-Owner.git
+cd Data-Broker-vs-Data-Owner
 ```
 
 **2. Place jade.jar in lib/**
