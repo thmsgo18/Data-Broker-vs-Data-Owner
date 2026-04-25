@@ -223,8 +223,6 @@ This project was developed as part of the **Intelligent Agents** course — Mast
 
 ---
 
-## Authors
+## Author
 
-| Name | Role |
-|------|------|
-| Thomas Gourmelen | Developer |
+[Thomas Gourmelen](https://github.com/thmsgo18)
