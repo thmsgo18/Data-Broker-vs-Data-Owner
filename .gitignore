@@ -5,3 +5,6 @@ target/
 *.iml
 .DS_Store
 config.properties
+APDescription.txt
+MTPs-Main-Container.txt
+lib/
