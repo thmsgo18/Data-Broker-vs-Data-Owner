@@ -128,16 +128,16 @@ Quality classes: **High** >= 7 / **Medium** [4, 7) / **Low** < 4
 
 ## Dataset Catalog
 
-| # | Name | Quality | Initial Price | Floor Price | Duration |
-|---|------|---------|--------------|-------------|----------|
-| 0 | Customer Behavior 2025 | 9.6 | 2,000 EUR | 1,100 EUR | unlimited |
-| 1 | Financial Analytics Premium | 10.0 | 1,700 EUR | 800 EUR | 24 months |
-| 2 | Healthcare Records Premium | 8.8 | 3,500 EUR | 2,500 EUR | unlimited |
-| 3 | Social Media Intelligence | 8.4 | 1,600 EUR | 700 EUR | unlimited |
-| 4 | Market Research Q3 2025 | 6.0 | 1,700 EUR | 700 EUR | 12 months |
-| 5 | E-commerce Product Catalog | 6.8 | 900 EUR | 400 EUR | unlimited |
-| 6 | Aggregated Web Analytics | 4.8 | 450 EUR | 200 EUR | 6 months |
-| 7 | Historical Census Archive | 2.8 | 350 EUR | 150 EUR | 3 months |
+| # | Name | Quality | Initial Price | Floor Price | Duration | Expected outcome |
+|---|------|---------|--------------|-------------|----------|-----------------|
+| 0 | Web Analytics Aggregated | 6.4 | 700 EUR | 300 EUR | 6 months | Direct accept |
+| 1 | Financial Analytics Premium | 10.0 | 1,750 EUR | 800 EUR | 9 months | Deal at round 3 |
+| 2 | Customer Behavior 2025 | 9.6 | 1,800 EUR | 900 EUR | 6 months | Deal at round 3 |
+| 3 | Market Research Q3 2025 | 6.0 | 1,700 EUR | 700 EUR | 6 months | Deal at round 3 |
+| 4 | Healthcare Synthetic Records | 8.8 | 2,000 EUR | 1,000 EUR | 9 months | Deal at round 4 |
+| 5 | Social Media Intelligence | 8.4 | 1,950 EUR | 900 EUR | 12 months | Deal at round 4 |
+| 6 | E-commerce Product Catalog | 6.8 | 1,900 EUR | 800 EUR | 6 months | Deal at round 4 |
+| 7 | Healthcare Records Premium | 8.8 | 3,500 EUR | 2,500 EUR | unlimited | No deal (floor > MaxNeg) |
 
 ---
 

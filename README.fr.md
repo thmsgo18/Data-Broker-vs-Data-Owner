@@ -128,16 +128,16 @@ Classes de qualite : **Haute** >= 7 / **Moyenne** [4, 7) / **Basse** < 4
 
 ## Catalogue de datasets
 
-| # | Nom | Qualite | Prix initial | Prix plancher | Duree |
-|---|-----|---------|-------------|---------------|-------|
-| 0 | Customer Behavior 2025 | 9,6 | 2 000 EUR | 1 100 EUR | illimitee |
-| 1 | Financial Analytics Premium | 10,0 | 1 700 EUR | 800 EUR | 24 mois |
-| 2 | Healthcare Records Premium | 8,8 | 3 500 EUR | 2 500 EUR | illimitee |
-| 3 | Social Media Intelligence | 8,4 | 1 600 EUR | 700 EUR | illimitee |
-| 4 | Market Research Q3 2025 | 6,0 | 1 700 EUR | 700 EUR | 12 mois |
-| 5 | E-commerce Product Catalog | 6,8 | 900 EUR | 400 EUR | illimitee |
-| 6 | Aggregated Web Analytics | 4,8 | 450 EUR | 200 EUR | 6 mois |
-| 7 | Historical Census Archive | 2,8 | 350 EUR | 150 EUR | 3 mois |
+| # | Nom | Qualite | Prix initial | Prix plancher | Duree | Resultat attendu |
+|---|-----|---------|-------------|---------------|-------|-----------------|
+| 0 | Web Analytics Aggregated | 6,4 | 700 EUR | 300 EUR | 6 mois | Accepte directement |
+| 1 | Financial Analytics Premium | 10,0 | 1 750 EUR | 800 EUR | 9 mois | Accord au round 3 |
+| 2 | Customer Behavior 2025 | 9,6 | 1 800 EUR | 900 EUR | 6 mois | Accord au round 3 |
+| 3 | Market Research Q3 2025 | 6,0 | 1 700 EUR | 700 EUR | 6 mois | Accord au round 3 |
+| 4 | Healthcare Synthetic Records | 8,8 | 2 000 EUR | 1 000 EUR | 9 mois | Accord au round 4 |
+| 5 | Social Media Intelligence | 8,4 | 1 950 EUR | 900 EUR | 12 mois | Accord au round 4 |
+| 6 | E-commerce Product Catalog | 6,8 | 1 900 EUR | 800 EUR | 6 mois | Accord au round 4 |
+| 7 | Healthcare Records Premium | 8,8 | 3 500 EUR | 2 500 EUR | illimitee | Pas d'accord (plancher > MaxNeg) |
 
 ---
 

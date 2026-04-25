@@ -107,7 +107,6 @@ public class RaisonApiClient {
                 .post(body)
                 .build();
 
-        System.out.println("[RaisonApiClient] Sending to " + appId + ": " + jsonBody);
         try (Response response = httpClient.newCall(request).execute()) {
             String responseBody = response.body().string();
             if (!response.isSuccessful()) {

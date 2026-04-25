@@ -13,16 +13,17 @@ public class MainContainer {
 
     public static void main(String[] args) {
 
-        // ── Configuration de la négociation ────────────────────────────
-        NegotiationConfig.MAX_ROUNDS                  = 5;     // rounds max
-        NegotiationConfig.PRICE_REDUCTION_STEP_PERCENT = 0.10; // 10% par round
-        NegotiationConfig.DEFAULT_MAX_NEGOTIATION_PRICE = 1500.0; // budget max du DataBroker
+        // ── Negotiation configuration ───────────────────────────────────
+        NegotiationConfig.MAX_ROUNDS                    = 5;      // max rounds
+        NegotiationConfig.PRICE_REDUCTION_STEP_PERCENT  = 0.10;   // 10% per round
+        NegotiationConfig.DEFAULT_MAX_NEGOTIATION_PRICE = 1500.0; // broker budget ceiling
+        NegotiationConfig.STARTUP_DELAY_MS              = 10_000; // 10s to activate Sniffer
 
-        // ── Affichage des datasets disponibles ─────────────────────────
+        // ── Display available datasets ──────────────────────────────────
         DatasetDatabase.printAll();
         System.out.println();
 
-        // ── Démarrage de la plateforme JADE ────────────────────────────
+        // ── Start JADE platform ─────────────────────────────────────────
         Runtime rt = Runtime.instance();
         Profile profile = new ProfileImpl();
         profile.setParameter(Profile.MAIN_HOST, "localhost");
@@ -31,15 +32,15 @@ public class MainContainer {
         AgentContainer mainContainer = rt.createMainContainer(profile);
 
         try {
-            // DataOwner — args[0] = index du dataset (-1 ou absent = aléatoire)
-            // Exemple : new Object[]{2} pour forcer le dataset d'index 2
+            // DataOwner — args[0] = dataset index (leave empty for random selection)
+            // Example: new Object[]{2} to force dataset at index 2
             AgentController dataOwner = mainContainer.createNewAgent(
                     "DataOwner",
                     "com.brokenvsowner.agents.DataOwnerAgent",
-                    new Object[]{}  // ← laisser vide pour sélection aléatoire
+                    new Object[]{}  // random selection
             );
 
-            // DataBroker — args[0] = prix maximum de négociation
+            // DataBroker — args[0] = max negotiation price
             AgentController dataBroker = mainContainer.createNewAgent(
                     "DataBroker",
                     "com.brokenvsowner.agents.DataBrokerAgent",
@@ -49,7 +50,7 @@ public class MainContainer {
             dataBroker.start();
             dataOwner.start();
 
-            System.out.println("Plateforme JADE démarrée. Négociation en cours...\n");
+            System.out.println("JADE platform started. Negotiation in progress...\n");
 
         } catch (StaleProxyException e) {
             e.printStackTrace();
