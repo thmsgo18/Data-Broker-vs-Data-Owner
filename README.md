@@ -11,7 +11,7 @@
 
 **A multi-agent system for automated dataset marketplace negotiation.**
 
-*Two autonomous agents — a Data Owner and a Data Broker — negotiate the sale of a dataset through a structured argumentation-based protocol, each powered by an independent reasoning engine.*
+*Two autonomous agents a Data Owner and a Data Broker negotiate the sale of a dataset through a structured argumentation-based protocol, each powered by an independent reasoning engine.*
 
 [Version francaise](README.fr.md)
 
@@ -23,7 +23,7 @@
 
 Broken-vs-Owner is a **multi-agent system** built on the [JADE](https://jade.tilab.com/) platform. It simulates a realistic data marketplace where two intelligent agents negotiate autonomously over the price, quality, and duration of a dataset access contract.
 
-Neither agent follows hardcoded negotiation rules. Instead, each one calls its own [rAIson](https://ai-raison.com/) project — a Prolog-based argumentation engine — to reason about the current situation and decide what to do next. This makes the system fully explainable: every decision comes with a justification produced by the reasoning engine.
+Neither agent follows hardcoded negotiation rules. Instead, each one calls its own [rAIson](https://ai-raison.com/) project (a Prolog-based argumentation engine) to reason about the current situation and decide what to do next. This makes the system fully explainable: every decision comes with a justification produced by the reasoning engine.
 
 | Agent | Goal |
 |-------|------|
@@ -82,10 +82,10 @@ DataOwner                                DataBroker
     |------ REFUSE (no deal) --------------->|
 ```
 
-**Step 1 — Offer initiation**
+**Step 1 Offer initiation**
 The Data Owner picks a dataset from the catalog (randomly or by index) and sends an initial offer to the Data Broker: price, quality score, and duration.
 
-**Step 2 — Broker reasoning**
+**Step 2 Broker reasoning**
 The Data Broker calls its rAIson project with the offer parameters. Based on price tiers, quality class, duration, and its budget ceiling, rAIson outputs one of:
 
 | Decision | Meaning |
@@ -95,7 +95,7 @@ The Data Broker calls its rAIson project with the offer parameters. Based on pri
 | `negotiate_price` | The price is too high. Broker requests a reduction. |
 | `negotiate_duration` | The duration is unsuitable. Broker requests a change. |
 
-**Step 3 — Owner reasoning**
+**Step 3 Owner reasoning**
 When the broker negotiates, the Data Owner calls its own rAIson project with its constraints (floor price, minimum duration). rAIson outputs:
 
 | Decision | Meaning |
@@ -104,7 +104,7 @@ When the broker negotiates, the Data Owner calls its own rAIson project with its
 | `change_duration` | A duration reduction is possible. Owner sends a new offer. |
 | `reject_negotiation` | No concession is possible. Negotiation ends. |
 
-**Step 4 — Loop or terminate**
+**Step 4 Loop or terminate**
 The loop repeats until a deal is reached, both sides reject, or the round limit is hit.
 
 ---
@@ -145,8 +145,8 @@ Quality classes: **High** >= 7 / **Medium** [4, 7) / **Low** < 4
 
 | Technology | Version | Role |
 |------------|---------|------|
-| [JADE](https://jade.tilab.com/) | 4.6 | Multi-agent platform — agent lifecycle, DF yellow pages, ACL messaging |
-| [rAIson](https://ai-raison.com/) | — | Prolog-based argumentation engine for explainable agent reasoning |
+| [JADE](https://jade.tilab.com/) | 4.6 | Multi-agent platform agent lifecycle, DF yellow pages, ACL messaging |
+| [rAIson](https://ai-raison.com/) | latest | Prolog-based argumentation engine for explainable agent reasoning |
 | [OkHttp](https://square.github.io/okhttp/) | 4.12 | HTTP client for rAIson REST API calls |
 | [Gson](https://github.com/google/gson) | 2.10 | JSON serialization and deserialization |
 | Java | 11 | Core language |
@@ -159,7 +159,7 @@ Quality classes: **High** >= 7 / **Medium** [4, 7) / **Low** < 4
 - Java 11 or higher
 - Maven 3.6+
 - A rAIson account with two configured reasoning projects (one per agent)
-- `jade.jar` placed manually in `lib/` — download **jadeBin** from [jade.tilab.com](https://jade.tilab.com/download/jade/) and extract `jade.jar` into the `lib/` directory
+- `jade.jar` placed manually in `lib/` download **jadeBin** from [jade.tilab.com](https://jade.tilab.com/download/jade/) and extract `jade.jar` into the `lib/` directory
 
 ---
 
@@ -214,14 +214,14 @@ The JADE GUI will open automatically. To monitor message exchanges between agent
 
 To force a specific dataset instead of random selection, pass its index as an agent argument in `MainContainer.java`:
 ```java
-new Object[]{0}  // dataset index 0 — Customer Behavior 2025
+new Object[]{0}  // dataset index 0 Customer Behavior 2025
 ```
 
 ---
 
 ## Academic Context
 
-This project was developed as part of the **Intelligent Agents** course — Master IAD, Semester 2. It demonstrates the design of a multi-agent system integrating JADE with an external argumentation-based reasoning engine, enabling fully autonomous and explainable agent decisions without any hardcoded negotiation logic.
+This project was developed as part of the **Intelligent Agents** course, Master IAD, Semester 2. It demonstrates the design of a multi-agent system integrating JADE with an external argumentation-based reasoning engine, enabling fully autonomous and explainable agent decisions without any hardcoded negotiation logic.
 
 ---
 

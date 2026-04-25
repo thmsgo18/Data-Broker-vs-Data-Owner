@@ -11,7 +11,7 @@
 
 **Un systeme multi-agent pour la negociation automatisee sur un marche de datasets.**
 
-*Deux agents autonomes — un Data Owner et un Data Broker — negocient la vente d'un dataset via un protocole d'argumentation structure, chacun pilote par un moteur de raisonnement independant.*
+*Deux agents autonomes un Data Owner et un Data Broker negocient la vente d'un dataset via un protocole d'argumentation structure, chacun pilote par un moteur de raisonnement independant.*
 
 [English version](README.md)
 
@@ -23,7 +23,7 @@
 
 Broken-vs-Owner est un **systeme multi-agent** construit sur la plateforme [JADE](https://jade.tilab.com/). Il simule un marche de donnees realiste dans lequel deux agents intelligents negocient de facon autonome le prix, la qualite et la duree d'un contrat d'acces a un dataset.
 
-Aucun agent ne suit de regles de negociation codees en dur. Chacun appelle son propre projet [rAIson](https://ai-raison.com/) — un moteur d'argumentation base sur Prolog — pour raisonner sur la situation courante et decider de la prochaine action. Le systeme est entierement explicable : chaque decision est accompagnee d'une justification produite par le moteur de raisonnement.
+Aucun agent ne suit de regles de negociation codees en dur. Chacun appelle son propre projet [rAIson](https://ai-raison.com/) (un moteur d'argumentation base sur Prolog) pour raisonner sur la situation courante et decider de la prochaine action. Le systeme est entierement explicable : chaque decision est accompagnee d'une justification produite par le moteur de raisonnement.
 
 | Agent | Objectif |
 |-------|----------|
@@ -82,10 +82,10 @@ DataOwner                                DataBroker
     |------ REFUSE (fin sans accord) ------->|
 ```
 
-**Etape 1 — Envoi de l'offre**
+**Etape 1 Envoi de l'offre**
 Le Data Owner selectionne un dataset du catalogue (aleatoirement ou par index) et envoie une offre initiale au Data Broker : prix, score de qualite et duree.
 
-**Etape 2 — Raisonnement du Broker**
+**Etape 2 Raisonnement du Broker**
 Le Data Broker appelle son projet rAIson avec les parametres de l'offre. En fonction des paliers de prix, de la classe de qualite, de la duree et de son budget maximum, rAIson retourne l'une des decisions suivantes :
 
 | Decision | Signification |
@@ -95,7 +95,7 @@ Le Data Broker appelle son projet rAIson avec les parametres de l'offre. En fonc
 | `negotiate_price` | Le prix est trop eleve. Le Broker demande une reduction. |
 | `negotiate_duration` | La duree ne convient pas. Le Broker demande une modification. |
 
-**Etape 3 — Raisonnement du Owner**
+**Etape 3 Raisonnement du Owner**
 Lorsque le Broker souhaite negocier, le Data Owner appelle son propre projet rAIson avec ses contraintes (prix plancher, duree minimale). rAIson retourne :
 
 | Decision | Signification |
@@ -104,7 +104,7 @@ Lorsque le Broker souhaite negocier, le Data Owner appelle son propre projet rAI
 | `change_duration` | Une reduction de duree est possible. Le Owner envoie une nouvelle offre. |
 | `reject_negotiation` | Aucune concession n'est possible. Negociation terminee. |
 
-**Etape 4 — Boucle ou fin**
+**Etape 4 Boucle ou fin**
 La boucle se repete jusqu'a la conclusion d'un accord, un refus des deux cotes, ou l'atteinte de la limite de rounds.
 
 ---
@@ -145,8 +145,8 @@ Classes de qualite : **Haute** >= 7 / **Moyenne** [4, 7) / **Basse** < 4
 
 | Technologie | Version | Role |
 |-------------|---------|------|
-| [JADE](https://jade.tilab.com/) | 4.6 | Plateforme multi-agent — cycle de vie des agents, annuaire DF, messagerie ACL |
-| [rAIson](https://ai-raison.com/) | — | Moteur d'argumentation base sur Prolog pour le raisonnement explicable |
+| [JADE](https://jade.tilab.com/) | 4.6 | Plateforme multi-agent cycle de vie des agents, annuaire DF, messagerie ACL |
+| [rAIson](https://ai-raison.com/) | latest | Moteur d'argumentation base sur Prolog pour le raisonnement explicable |
 | [OkHttp](https://square.github.io/okhttp/) | 4.12 | Client HTTP pour les appels a l'API REST rAIson |
 | [Gson](https://github.com/google/gson) | 2.10 | Serialisation et deserialisation JSON |
 | Java | 11 | Langage principal |
@@ -159,7 +159,7 @@ Classes de qualite : **Haute** >= 7 / **Moyenne** [4, 7) / **Basse** < 4
 - Java 11 ou superieur
 - Maven 3.6+
 - Un compte rAIson avec deux projets de raisonnement configures (un par agent)
-- `jade.jar` place manuellement dans `lib/` — telecharger **jadeBin** depuis [jade.tilab.com](https://jade.tilab.com/download/jade/) et extraire `jade.jar` dans le dossier `lib/`
+- `jade.jar` place manuellement dans `lib/` telecharger **jadeBin** depuis [jade.tilab.com](https://jade.tilab.com/download/jade/) et extraire `jade.jar` dans le dossier `lib/`
 
 ---
 
@@ -214,14 +214,14 @@ La GUI JADE s'ouvre automatiquement. Pour visualiser les echanges de messages en
 
 Pour forcer un dataset specifique plutot qu'une selection aleatoire, passer son index en argument dans `MainContainer.java` :
 ```java
-new Object[]{0}  // dataset index 0 — Customer Behavior 2025
+new Object[]{0}  // dataset index 0 Customer Behavior 2025
 ```
 
 ---
 
 ## Contexte academique
 
-Ce projet a ete realise dans le cadre du cours **Agents Intelligents** — Master IAD, Semestre 2. Il illustre la conception d'un systeme multi-agent integrant JADE avec un moteur de raisonnement par argumentation externe (rAIson), permettant a des agents de prendre des decisions entierement autonomes et explicables sans aucune logique de negociation codee en dur.
+Ce projet a ete realise dans le cadre du cours **Agents Intelligents**, Master IAD, Semestre 2. Il illustre la conception d'un systeme multi-agent integrant JADE avec un moteur de raisonnement par argumentation externe (rAIson), permettant a des agents de prendre des decisions entierement autonomes et explicables sans aucune logique de negociation codee en dur.
 
 ---
 
