@@ -5,9 +5,10 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.brokenvsowner</groupId>
-    <artifactId>broken-vs-owner</artifactId>
+    <artifactId>data-broker-vs-data-owner</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
+    <name>Data Broker vs Data Owner</name>
 
     <properties>
         <maven.compiler.source>11</maven.compiler.source>

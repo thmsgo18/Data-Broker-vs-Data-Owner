@@ -1,6 +1,6 @@
 <div align="center">
 
-# Broken-vs-Owner
+# Data Broker vs Data Owner
 
 ![Systeme Multi-Agent](https://img.shields.io/badge/Type-Syst%C3%A8me%20Multi--Agent-blue?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-11-orange?style=for-the-badge&logo=openjdk)
