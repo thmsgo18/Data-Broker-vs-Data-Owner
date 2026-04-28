@@ -36,28 +36,37 @@ Neither agent follows hardcoded negotiation rules. Instead, each one calls its o
 
 ```
 Broken-vs-Owner/
-├── src/main/java/com/brokenvsowner/
-│   ├── MainContainer.java           # JADE platform launcher
-│   ├── config/
-│   │   └── NegotiationConfig.java   # Negotiation parameters (rounds, step, budget)
-│   ├── agents/
-│   │   ├── DataOwnerAgent.java      # Data Owner agent
-│   │   └── DataBrokerAgent.java     # Data Broker agent
-│   ├── behaviours/
-│   │   ├── DataOwnerBehaviour.java  # Owner negotiation state machine
-│   │   └── DataBrokerBehaviour.java # Broker negotiation state machine
-│   ├── model/
-│   │   ├── Dataset.java             # Dataset definition and quality scoring
-│   │   └── DataOffer.java           # Offer with mutable negotiation state
-│   ├── database/
-│   │   └── DatasetDatabase.java     # Predefined dataset catalog
-│   └── api/
-│       ├── RaisonApiClient.java     # rAIson REST API client (GET + POST)
-│       └── model/                   # API request and response models
+├── src/
+│   ├── main/java/com/brokenvsowner/
+│   │   ├── MainContainer.java           # JADE platform launcher
+│   │   ├── config/
+│   │   │   └── NegotiationConfig.java   # Negotiation parameters (rounds, step, budget)
+│   │   ├── agents/
+│   │   │   ├── DataOwnerAgent.java      # Data Owner agent
+│   │   │   └── DataBrokerAgent.java     # Data Broker agent
+│   │   ├── behaviours/
+│   │   │   ├── DataOwnerBehaviour.java  # Owner negotiation state machine
+│   │   │   └── DataBrokerBehaviour.java # Broker negotiation state machine
+│   │   ├── model/
+│   │   │   ├── Dataset.java             # Dataset definition and quality scoring
+│   │   │   └── DataOffer.java           # Offer with mutable negotiation state
+│   │   ├── database/
+│   │   │   └── DatasetDatabase.java     # Predefined dataset catalog
+│   │   └── api/
+│   │       ├── RaisonApiClient.java     # rAIson REST API client
+│   │       └── model/                   # API request and response models
+│   └── test/java/com/brokenvsowner/
+│       ├── model/
+│       │   ├── DatasetTest.java         # Quality score boundary tests (34 tests)
+│       │   └── DataOfferTest.java       # Price/duration negotiation tests (29 tests)
+│       ├── database/
+│       │   └── DatasetDatabaseTest.java # Catalog access and index tests (10 tests)
+│       └── api/model/
+│           └── RaisonElementTest.java   # API model tests (7 tests)
 ├── lib/
-│   └── jade.jar                     # JADE framework (not committed, see setup)
-├── config.properties                # API credentials (not committed)
-├── config.properties.example        # Credentials template
+│   └── jade.jar                         # JADE framework (not committed, see setup)
+├── config.properties                    # API credentials (not committed, in .gitignore)
+├── config.properties.example            # Credentials template
 └── pom.xml
 ```
 
@@ -149,6 +158,7 @@ Quality classes: **High** >= 7 / **Medium** [4, 7) / **Low** < 4
 | [rAIson](https://ai-raison.com/) | latest | Prolog-based argumentation engine for explainable agent reasoning |
 | [OkHttp](https://square.github.io/okhttp/) | 4.12 | HTTP client for rAIson REST API calls |
 | [Gson](https://github.com/google/gson) | 2.10 | JSON serialization and deserialization |
+| [JUnit Jupiter](https://junit.org/junit5/) | 5.10 | Unit test framework |
 | Java | 11 | Core language |
 | Maven | 3.6+ | Build system and dependency management |
 
@@ -200,6 +210,23 @@ NegotiationConfig.MAX_ROUNDS                    = 5;      // maximum number of r
 NegotiationConfig.PRICE_REDUCTION_STEP_PERCENT  = 0.10;   // 10% price reduction per round
 NegotiationConfig.DEFAULT_MAX_NEGOTIATION_PRICE = 1500.0; // broker budget ceiling (EUR)
 NegotiationConfig.STARTUP_DELAY_MS              = 10_000; // startup delay in milliseconds
+```
+
+---
+
+## Tests
+
+The project includes a JUnit 5 test suite covering the core business logic (80 tests, 0 failures). The JADE behaviours and the rAIson HTTP client are not unit-tested as they require a live JADE runtime and a network connection.
+
+| Test class | Tests | What is covered |
+|------------|-------|-----------------|
+| `DatasetTest` | 34 | All boundary values of `calculateQualityScore()` for each metric (freshness, origin, volume, granularity), and every dataset in the catalog |
+| `DataOfferTest` | 29 | `lowerPrice()` (step, floor clamping), `reduceDuration()` (full tier sequence, min-duration constraint), Raison mappings, labels |
+| `DatasetDatabaseTest` | 10 | Valid and invalid index access, expected names/prices, `getRandomOffer()` |
+| `RaisonElementTest` | 7 | Construction, `addParameter()` (list creation, multiple additions, string values) |
+
+```bash
+mvn test
 ```
 
 ---

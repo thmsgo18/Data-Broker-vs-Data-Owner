@@ -16,11 +16,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DataBroker behaviour:
- *  - Waits for an offer (REQUEST) from the DataOwner
- *  - Reasons with Raison (PRJ31825)
- *  - Sends back its decision (INFORM): accept / reject / negotiate_price / negotiate_duration
- *  - If the DataOwner refuses (REFUSE), negotiation ends
+ * Cyclic behaviour of the DataBroker agent.
+ *
+ * <p>Waits for an ACL {@code REQUEST} from the DataOwner containing a JSON offer
+ * (price, quality, duration, round). Calls the Raison API (PRJ31825) to decide
+ * whether to accept, reject, or request a price or duration concession, then
+ * replies with an ACL {@code INFORM} carrying the decision.
+ * If the DataOwner sends a {@code REFUSE}, the negotiation ends and the agent stops.
  */
 public class DataBrokerBehaviour extends CyclicBehaviour {
 
@@ -29,32 +31,34 @@ public class DataBrokerBehaviour extends CyclicBehaviour {
     private static final String ELM_PRICE     = "OPT416818"; // price(Price)
     private static final String ELM_QUALITY   = "OPT416868"; // quality(Quality)
     private static final String ELM_DURATION  = "OPT416918"; // duration(Duration)
-    private static final String ELM_MAX_NEG   = "OPT416968"; // max_negotiation_price(MaxNeg)
 
     private static final String OPT_NEG_DURATION = "OPT418518"; // Negotiate duration
     private static final String OPT_NEG_PRICE    = "OPT418468"; // Negotiate price
     private static final String OPT_REJECT       = "OPT411068"; // reject
     private static final String OPT_ACCEPT       = "OPT411018"; // accept
 
-    private static final int STATE_WAIT = 0;
     private static final int STATE_DONE = 1;
 
-    private int state = STATE_WAIT;
+    private int state = 0;
 
     private final RaisonApiClient raisonClient;
-    private final double maxNegotiationPrice;
     private final Gson gson = new Gson();
 
-    public DataBrokerBehaviour(Agent agent, RaisonApiClient raisonClient, double maxNegotiationPrice) {
+    /**
+     * @param agent        the hosting DataBroker agent
+     * @param raisonClient configured Raison API client (PRJ31825)
+     */
+    public DataBrokerBehaviour(Agent agent, RaisonApiClient raisonClient) {
         super(agent);
         this.raisonClient = raisonClient;
-        this.maxNegotiationPrice = maxNegotiationPrice;
     }
 
     @Override
     public void action() {
         if (state == STATE_DONE) {
-            block();
+            System.out.println("\n[DataBroker] Negotiation complete. Shutting down in 10 seconds...");
+            try { Thread.sleep(10_000); } catch (InterruptedException ignored) {}
+            myAgent.doDelete();
             return;
         }
 
@@ -79,6 +83,11 @@ public class DataBrokerBehaviour extends CyclicBehaviour {
         processOffer(msg);
     }
 
+    /**
+     * Parses the offer from {@code msg}, calls Raison, and sends the decision back.
+     *
+     * @param msg the REQUEST message containing the JSON offer
+     */
     private void processOffer(ACLMessage msg) {
         JsonObject offer = gson.fromJson(msg.getContent(), JsonObject.class);
 
@@ -97,7 +106,7 @@ public class DataBrokerBehaviour extends CyclicBehaviour {
 
         System.out.println("\n[DataBroker] ------------------------------------------");
         System.out.printf("[DataBroker] Offer received (round %d)%n", round);
-        System.out.printf("[DataBroker]   Price    : %.0f EUR (max negotiation: %.0f EUR)%n", price, maxNegotiationPrice);
+        System.out.printf("[DataBroker]   Price    : %.0f EUR%n", price);
         System.out.printf("[DataBroker]   Quality  : %.1f/10%n", quality);
         System.out.printf("[DataBroker]   Duration : %s%n", duration);
         System.out.println("[DataBroker] Reasoning with Raison...");
@@ -130,12 +139,12 @@ public class DataBrokerBehaviour extends CyclicBehaviour {
         }
     }
 
-    // -----------------------------------------------------------------------
-    // Decision logic
-    // -----------------------------------------------------------------------
-
     /**
-     * Priority: accept > negotiate_price > negotiate_duration > reject
+     * Picks the highest-priority solution from the Raison results.
+     * Priority order: accept &gt; negotiate_price &gt; negotiate_duration &gt; reject.
+     *
+     * @param results list returned by the Raison API
+     * @return the chosen decision string
      */
     private String determineDecision(List<RaisonResult> results) {
         if (isSolution(results, OPT_ACCEPT))       return "accept";
@@ -148,10 +157,15 @@ public class DataBrokerBehaviour extends CyclicBehaviour {
         return results.stream().anyMatch(r -> r.isSolution() && r.getOption().getId().equals(optionId));
     }
 
-    // -----------------------------------------------------------------------
-    // Build Raison elements and options
-    // -----------------------------------------------------------------------
 
+    /**
+     * Builds the list of Raison elements (facts) for a given offer.
+     *
+     * @param price    offer price in EUR
+     * @param quality  dataset quality score
+     * @param duration offer duration in months, or the string {@code "unlimited"}
+     * @return list of elements ready to be sent to the Raison API
+     */
     private List<RaisonElement> buildElements(double price, double quality, Object duration) {
         List<RaisonElement> elements = new ArrayList<>();
 
@@ -176,14 +190,10 @@ public class DataBrokerBehaviour extends CyclicBehaviour {
         durEl.addParameter("Duration", durationToSend);
         elements.add(durEl);
 
-        // max_negotiation_price — integer
-        RaisonElement maxNegEl = new RaisonElement(ELM_MAX_NEG);
-        maxNegEl.addParameter("MaxNeg", (int) maxNegotiationPrice);
-        elements.add(maxNegEl);
-
         return elements;
     }
 
+    /** Returns the four options submitted to Raison for evaluation. */
     private List<RaisonOption> buildOptions() {
         List<RaisonOption> options = new ArrayList<>();
         options.add(new RaisonOption(OPT_NEG_DURATION));

@@ -3,8 +3,8 @@ package com.brokenvsowner.api.model;
 import java.util.List;
 
 /**
- * Réponse du GET /executions/{appId}/latest
- * Contient la structure du projet Raison : les facts possibles et les options.
+ * Response from GET /executions/{appId}/latest.
+ * Contains the Raison project structure: available facts and options.
  */
 public class RaisonStructure {
     private List<RaisonElement> elements;

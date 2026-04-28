@@ -22,10 +22,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DataOwner behaviour — state machine:
- *  STATE_SEND_OFFER    -> sends the current offer to the DataBroker
- *  STATE_WAIT_RESPONSE -> waits for the DataBroker's decision
- *  STATE_DONE          -> negotiation is over
+ * Cyclic behaviour of the DataOwner agent, implemented as a manual state machine.
+ *
+ * <ul>
+ *   <li>{@code STATE_SEND_OFFER}    — builds a JSON offer and sends it to the DataBroker via ACL {@code REQUEST}.</li>
+ *   <li>{@code STATE_WAIT_RESPONSE} — waits for the DataBroker's ACL {@code INFORM} and handles the decision.</li>
+ *   <li>{@code STATE_DONE}          — negotiation is over; calls {@code doDelete()} to stop the agent.</li>
+ * </ul>
+ *
+ * <p>When the broker requests a price or duration concession, the DataOwner consults
+ * the Raison API (PRJ31775) to decide whether to comply or reject the negotiation.
  */
 public class DataOwnerBehaviour extends CyclicBehaviour {
 
@@ -53,6 +59,11 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
     private final Gson gson = new Gson();
     private AID dataBrokerAID;
 
+    /**
+     * @param agent        the hosting DataOwner agent
+     * @param offer        the dataset offer to negotiate
+     * @param raisonClient configured Raison API client (PRJ31775)
+     */
     public DataOwnerBehaviour(Agent agent, DataOffer offer, RaisonApiClient raisonClient) {
         super(agent);
         this.offer = offer;
@@ -64,14 +75,20 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
         switch (state) {
             case STATE_SEND_OFFER:    sendOffer();       break;
             case STATE_WAIT_RESPONSE: waitForResponse(); break;
-            case STATE_DONE:          block();            break;
+            case STATE_DONE:
+                System.out.println("\n[DataOwner] Negotiation complete. Shutting down in 10 seconds...");
+                try { Thread.sleep(10_000); } catch (InterruptedException ignored) {}
+                myAgent.doDelete();
+                break;
         }
     }
 
-    // -----------------------------------------------------------------------
-    // STATE: SEND_OFFER
-    // -----------------------------------------------------------------------
+    // State: send offer
 
+    /**
+     * Sends the current offer to the DataBroker as an ACL {@code REQUEST}.
+     * Aborts if the maximum number of rounds has been reached.
+     */
     private void sendOffer() {
         if (round >= NegotiationConfig.MAX_ROUNDS) {
             System.out.println("\n[DataOwner] Max rounds reached (" + NegotiationConfig.MAX_ROUNDS + "). Negotiation ended.");
@@ -113,10 +130,12 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
         state = STATE_WAIT_RESPONSE;
     }
 
-    // -----------------------------------------------------------------------
-    // STATE: WAIT_RESPONSE
-    // -----------------------------------------------------------------------
+    // State: wait for broker response
 
+    /**
+     * Waits for the DataBroker's ACL {@code INFORM} and dispatches on the decision string
+     * ({@code accept}, {@code reject}, {@code negotiate_price}, {@code negotiate_duration}).
+     */
     private void waitForResponse() {
         MessageTemplate mt = MessageTemplate.MatchPerformative(ACLMessage.INFORM);
         ACLMessage msg = myAgent.receive(mt);
@@ -157,10 +176,12 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
         }
     }
 
-    // -----------------------------------------------------------------------
     // Negotiation handlers
-    // -----------------------------------------------------------------------
 
+    /**
+     * Asks Raison whether to lower the price. If yes, updates the offer and re-sends it;
+     * otherwise sends a REFUSE to the broker and ends the negotiation.
+     */
     private void handleNegotiatePrice() {
         System.out.println("[DataOwner] DataBroker wants to negotiate price. Reasoning with Raison...");
         try {
@@ -184,6 +205,10 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
         }
     }
 
+    /**
+     * Asks Raison whether to reduce the duration. If yes, updates the offer and re-sends it;
+     * otherwise sends a REFUSE to the broker and ends the negotiation.
+     */
     private void handleNegotiateDuration() {
         System.out.println("[DataOwner] DataBroker wants to negotiate duration. Reasoning with Raison...");
         try {
@@ -208,10 +233,13 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
         }
     }
 
-    // -----------------------------------------------------------------------
-    // Helpers
-    // -----------------------------------------------------------------------
 
+    /**
+     * Builds the Raison elements (facts) for a DataOwner reasoning call.
+     *
+     * @param brokerDecision the decision received from the broker ({@code "negotiate_price"} or {@code "negotiate_duration"})
+     * @return list of elements ready to be sent to the Raison API
+     */
     private List<RaisonElement> buildElements(String brokerDecision) {
         List<RaisonElement> elements = new ArrayList<>();
 
@@ -241,6 +269,7 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
         return elements;
     }
 
+    /** Returns the three options submitted to Raison for evaluation. */
     private List<RaisonOption> buildOptions() {
         List<RaisonOption> options = new ArrayList<>();
         options.add(new RaisonOption(OPT_REJECT_NEG));
@@ -264,6 +293,7 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
         }
     }
 
+    /** Sends an ACL {@code REFUSE} to the DataBroker to signal the end of the negotiation. */
     private void sendRefuseToBroker() {
         if (dataBrokerAID == null) return;
         ACLMessage refuse = new ACLMessage(ACLMessage.REFUSE);
@@ -272,6 +302,12 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
         myAgent.send(refuse);
     }
 
+    /**
+     * Looks up an agent in the DF by service type.
+     *
+     * @param serviceType the DF service type to search for (e.g. {@code "data-broker"})
+     * @return the AID of the first matching agent, or {@code null} if none found
+     */
     private AID findAgent(String serviceType) {
         DFAgentDescription template = new DFAgentDescription();
         ServiceDescription sd = new ServiceDescription();

@@ -1,5 +1,6 @@
 package com.brokenvsowner.api.model;
 
+/** Represents a Raison option (a possible decision) identified by its ID. */
 public class RaisonOption {
     private String id;
     private String label;

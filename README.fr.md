@@ -36,28 +36,37 @@ Aucun agent ne suit de regles de negociation codees en dur. Chacun appelle son p
 
 ```
 Broken-vs-Owner/
-├── src/main/java/com/brokenvsowner/
-│   ├── MainContainer.java           # Lanceur de la plateforme JADE
-│   ├── config/
-│   │   └── NegotiationConfig.java   # Parametres de negociation (rounds, palier, budget)
-│   ├── agents/
-│   │   ├── DataOwnerAgent.java      # Agent Data Owner
-│   │   └── DataBrokerAgent.java     # Agent Data Broker
-│   ├── behaviours/
-│   │   ├── DataOwnerBehaviour.java  # Machine a etats du Data Owner
-│   │   └── DataBrokerBehaviour.java # Machine a etats du Data Broker
-│   ├── model/
-│   │   ├── Dataset.java             # Definition d'un dataset et calcul du score qualite
-│   │   └── DataOffer.java           # Offre avec etat mutable pendant la negociation
-│   ├── database/
-│   │   └── DatasetDatabase.java     # Catalogue de datasets predéfinis
-│   └── api/
-│       ├── RaisonApiClient.java     # Client REST pour l'API rAIson (GET + POST)
-│       └── model/                   # Modeles de requetes et reponses API
+├── src/
+│   ├── main/java/com/brokenvsowner/
+│   │   ├── MainContainer.java           # Lanceur de la plateforme JADE
+│   │   ├── config/
+│   │   │   └── NegotiationConfig.java   # Parametres de negociation (rounds, palier, budget)
+│   │   ├── agents/
+│   │   │   ├── DataOwnerAgent.java      # Agent Data Owner
+│   │   │   └── DataBrokerAgent.java     # Agent Data Broker
+│   │   ├── behaviours/
+│   │   │   ├── DataOwnerBehaviour.java  # Machine a etats du Data Owner
+│   │   │   └── DataBrokerBehaviour.java # Machine a etats du Data Broker
+│   │   ├── model/
+│   │   │   ├── Dataset.java             # Definition d'un dataset et calcul du score qualite
+│   │   │   └── DataOffer.java           # Offre avec etat mutable pendant la negociation
+│   │   ├── database/
+│   │   │   └── DatasetDatabase.java     # Catalogue de datasets predefinis
+│   │   └── api/
+│   │       ├── RaisonApiClient.java     # Client REST pour l'API rAIson
+│   │       └── model/                   # Modeles de requetes et reponses API
+│   └── test/java/com/brokenvsowner/
+│       ├── model/
+│       │   ├── DatasetTest.java         # Tests du score de qualite (34 tests)
+│       │   └── DataOfferTest.java       # Tests de negociation prix/duree (29 tests)
+│       ├── database/
+│       │   └── DatasetDatabaseTest.java # Tests du catalogue (10 tests)
+│       └── api/model/
+│           └── RaisonElementTest.java   # Tests des modeles API (7 tests)
 ├── lib/
-│   └── jade.jar                     # Framework JADE (non commite, voir installation)
-├── config.properties                # Cle API (non commitee)
-├── config.properties.example        # Modele de configuration
+│   └── jade.jar                         # Framework JADE (non commite, voir installation)
+├── config.properties                    # Cle API (non commitee, dans .gitignore)
+├── config.properties.example            # Modele de configuration
 └── pom.xml
 ```
 
@@ -149,6 +158,7 @@ Classes de qualite : **Haute** >= 7 / **Moyenne** [4, 7) / **Basse** < 4
 | [rAIson](https://ai-raison.com/) | latest | Moteur d'argumentation base sur Prolog pour le raisonnement explicable |
 | [OkHttp](https://square.github.io/okhttp/) | 4.12 | Client HTTP pour les appels a l'API REST rAIson |
 | [Gson](https://github.com/google/gson) | 2.10 | Serialisation et deserialisation JSON |
+| [JUnit Jupiter](https://junit.org/junit5/) | 5.10 | Framework de tests unitaires |
 | Java | 11 | Langage principal |
 | Maven | 3.6+ | Gestion du build et des dependances |
 
@@ -200,6 +210,23 @@ NegotiationConfig.MAX_ROUNDS                    = 5;      // nombre maximum de r
 NegotiationConfig.PRICE_REDUCTION_STEP_PERCENT  = 0.10;   // reduction de prix par round (10%)
 NegotiationConfig.DEFAULT_MAX_NEGOTIATION_PRICE = 1500.0; // budget maximum du Broker (EUR)
 NegotiationConfig.STARTUP_DELAY_MS              = 10_000; // delai avant le debut (ms)
+```
+
+---
+
+## Tests
+
+Le projet inclut une suite de tests JUnit 5 couvrant la logique metier principale (80 tests, 0 echec). Les behaviours JADE et le client HTTP rAIson ne sont pas testes en unitaire car ils necessitent un runtime JADE actif et une connexion reseau.
+
+| Classe de test | Tests | Ce qui est couvert |
+|----------------|-------|-------------------|
+| `DatasetTest` | 34 | Toutes les valeurs limites de `calculateQualityScore()` pour chaque metrique (fraicheur, origine, volume, granularite), et chaque dataset du catalogue |
+| `DataOfferTest` | 29 | `lowerPrice()` (pas, clamping au plancher), `reduceDuration()` (sequence complete des tiers, contrainte de duree minimale), mappings Raison, libelles |
+| `DatasetDatabaseTest` | 10 | Acces par index valide et invalide, noms/prix attendus, `getRandomOffer()` |
+| `RaisonElementTest` | 7 | Construction, `addParameter()` (creation de liste, ajouts multiples, valeur string) |
+
+```bash
+mvn test
 ```
 
 ---

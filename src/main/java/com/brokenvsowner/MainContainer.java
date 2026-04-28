@@ -9,21 +9,30 @@ import jade.wrapper.AgentContainer;
 import jade.wrapper.AgentController;
 import jade.wrapper.StaleProxyException;
 
+/**
+ * Entry point of the JADE platform.
+ * Creates and starts the DataBroker and DataOwner agents in the main container.
+ */
 public class MainContainer {
 
+    /**
+     * Configures negotiation parameters, prints the dataset catalog,
+     * starts the JADE platform, and launches both agents.
+     *
+     * @param args unused
+     */
     public static void main(String[] args) {
 
-        // ── Negotiation configuration ───────────────────────────────────
+        // Negotiation configuration
         NegotiationConfig.MAX_ROUNDS                    = 5;      // max rounds
         NegotiationConfig.PRICE_REDUCTION_STEP_PERCENT  = 0.10;   // 10% per round
-        NegotiationConfig.DEFAULT_MAX_NEGOTIATION_PRICE = 1500.0; // broker budget ceiling
-        NegotiationConfig.STARTUP_DELAY_MS              = 10_000; // 10s to activate Sniffer
+NegotiationConfig.STARTUP_DELAY_MS              = 10_000; // 10s to activate Sniffer
 
-        // ── Display available datasets ──────────────────────────────────
+        // Display available datasets
         DatasetDatabase.printAll();
         System.out.println();
 
-        // ── Start JADE platform ─────────────────────────────────────────
+        // Start JADE platform
         Runtime rt = Runtime.instance();
         Profile profile = new ProfileImpl();
         profile.setParameter(Profile.MAIN_HOST, "localhost");
@@ -40,11 +49,10 @@ public class MainContainer {
                     new Object[]{}  // random selection
             );
 
-            // DataBroker — args[0] = max negotiation price
             AgentController dataBroker = mainContainer.createNewAgent(
                     "DataBroker",
                     "com.brokenvsowner.agents.DataBrokerAgent",
-                    new Object[]{NegotiationConfig.DEFAULT_MAX_NEGOTIATION_PRICE}
+                    new Object[]{}
             );
 
             dataBroker.start();

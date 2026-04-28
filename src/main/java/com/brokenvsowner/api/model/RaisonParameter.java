@@ -1,5 +1,6 @@
 package com.brokenvsowner.api.model;
 
+/** A named parameter attached to a {@link RaisonElement} (e.g. {@code Price=2300}). */
 public class RaisonParameter {
     private String name;
     private Object value;

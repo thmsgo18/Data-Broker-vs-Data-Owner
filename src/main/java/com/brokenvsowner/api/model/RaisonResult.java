@@ -3,8 +3,8 @@ package com.brokenvsowner.api.model;
 import java.util.List;
 
 /**
- * Un élément de la réponse du POST /executions/{appId}/latest
- * Indique si une option est solution et fournit l'explication.
+ * One entry in the POST /executions/{appId}/latest response.
+ * Indicates whether an option is a solution and provides its explanation.
  */
 public class RaisonResult {
     private RaisonOption option;

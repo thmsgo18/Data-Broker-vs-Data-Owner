@@ -6,16 +6,16 @@ import java.util.List;
 public class RaisonElement {
     private String id;
     private String label;
-    private List<RaisonParameter> parameters; // null = pas sérialisé par Gson (élément sans paramètre)
+    private List<RaisonParameter> parameters; // null = not serialized by Gson (parameter-less element)
 
     public RaisonElement() {
         this.parameters = null;
     }
 
-    /** Constructeur pour un élément SANS paramètre (ex: get_an_offer) */
+    /** Constructor for an element WITHOUT parameters (e.g. get_an_offer) */
     public RaisonElement(String id) {
         this.id = id;
-        this.parameters = null; // Gson n'inclura pas "parameters" dans le JSON
+        this.parameters = null; // Gson will not include "parameters" in the JSON
     }
 
     public RaisonElement(String id, List<RaisonParameter> parameters) {

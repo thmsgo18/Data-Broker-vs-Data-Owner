@@ -2,37 +2,38 @@ package com.brokenvsowner.agents;
 
 import com.brokenvsowner.api.RaisonApiClient;
 import com.brokenvsowner.behaviours.DataBrokerBehaviour;
-import com.brokenvsowner.config.NegotiationConfig;
 import jade.core.Agent;
 import jade.domain.DFService;
 import jade.domain.FIPAAgentManagement.DFAgentDescription;
 import jade.domain.FIPAAgentManagement.ServiceDescription;
 import jade.domain.FIPAException;
 
+/**
+ * JADE agent representing the data broker.
+ * Registers itself as a "data-broker" service in the DF, then runs
+ * {@link com.brokenvsowner.behaviours.DataBrokerBehaviour} to evaluate
+ * offers from the DataOwner using the Raison reasoning API.
+ */
 public class DataBrokerAgent extends Agent {
 
     private RaisonApiClient raisonClient;
-    private double maxNegotiationPrice;
 
+    /**
+     * Initialises the agent: creates the Raison client, registers the DF service,
+     * and adds the behaviour.
+     */
     @Override
     protected void setup() {
         System.out.println("[DataBroker] Agent started: " + getAID().getName());
-
-        Object[] args = getArguments();
-        if (args != null && args.length > 0 && args[0] instanceof Double) {
-            maxNegotiationPrice = (Double) args[0];
-        } else {
-            maxNegotiationPrice = NegotiationConfig.DEFAULT_MAX_NEGOTIATION_PRICE;
-        }
-        System.out.println("[DataBroker] Max negotiation price: " + maxNegotiationPrice + " EUR");
 
         raisonClient = new RaisonApiClient("PRJ31825");
 
         registerService();
 
-        addBehaviour(new DataBrokerBehaviour(this, raisonClient, maxNegotiationPrice));
+        addBehaviour(new DataBrokerBehaviour(this, raisonClient));
     }
 
+    /** Registers this agent as a "data-broker" service in the Directory Facilitator. */
     private void registerService() {
         DFAgentDescription dfd = new DFAgentDescription();
         dfd.setName(getAID());
@@ -48,6 +49,7 @@ public class DataBrokerAgent extends Agent {
         }
     }
 
+    /** Deregisters from the DF when the agent is stopped. */
     @Override
     protected void takeDown() {
         try { DFService.deregister(this); } catch (FIPAException e) { e.printStackTrace(); }

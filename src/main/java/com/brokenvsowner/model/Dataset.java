@@ -1,18 +1,25 @@
 package com.brokenvsowner.model;
 
 /**
- * Représente un dataset avec ses caractéristiques de qualité.
- * Le score de qualité est calculé selon la formule :
- *   score = (fraîcheur × 0.40) + (origine × 0.25) + (volume × 0.20) + (granularité × 0.15)
+ * Represents a dataset with its quality characteristics.
+ * Quality score formula:
+ *   score = (freshness × 0.40) + (origin × 0.25) + (volume × 0.20) + (granularity × 0.15)
  */
 public class Dataset {
 
     private final String name;
-    private final int freshnessMonths;   // âge du dataset en mois
+    private final int freshnessMonths;   // dataset age in months
     private final String origin;         // "primary", "aggregated", "derived"
-    private final int volume;            // nombre d'enregistrements
+    private final int volume;            // number of records
     private final String granularity;    // "individual", "segment", "aggregate"
 
+    /**
+     * @param name            dataset name
+     * @param freshnessMonths age of the dataset in months
+     * @param origin          data origin: {@code "primary"}, {@code "aggregated"}, or {@code "derived"}
+     * @param volume          number of records
+     * @param granularity     data granularity: {@code "individual"}, {@code "segment"}, or {@code "aggregate"}
+     */
     public Dataset(String name, int freshnessMonths, String origin, int volume, String granularity) {
         this.name = name;
         this.freshnessMonths = freshnessMonths;
@@ -21,6 +28,11 @@ public class Dataset {
         this.granularity = granularity;
     }
 
+    /**
+     * Computes the weighted quality score on a 0–10 scale.
+     *
+     * @return rounded quality score
+     */
     public double calculateQualityScore() {
         double score = (freshnessScore() * 0.40)
                      + (originScore()    * 0.25)
@@ -69,7 +81,7 @@ public class Dataset {
 
     @Override
     public String toString() {
-        return String.format("Dataset{name='%s', fraîcheur=%dmois, origine=%s, volume=%d, granularité=%s, qualité=%.1f}",
+        return String.format("Dataset{name='%s', freshness=%dmonths, origin=%s, volume=%d, granularity=%s, quality=%.1f}",
                 name, freshnessMonths, origin, volume, granularity, calculateQualityScore());
     }
 }
