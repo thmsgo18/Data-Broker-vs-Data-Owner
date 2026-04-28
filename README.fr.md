@@ -252,6 +252,12 @@ Ce projet a ete realise dans le cadre du cours **Agents Intelligents**, Master I
 
 ---
 
+## Rapport
+
+Pour plus d'informations, le rapport complet du projet est disponible dans ce depot : [Project_Report_Broker_vs_Owner_Agents_Intelligents.pdf](Project_Report_Broker_vs_Owner_Agents_Intelligents.pdf)
+
+---
+
 ## Auteur
 
 [Thomas Gourmelen](https://github.com/thmsgo18)

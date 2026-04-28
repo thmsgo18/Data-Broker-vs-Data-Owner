@@ -252,6 +252,12 @@ This project was developed as part of the **Intelligent Agents** course, Master 
 
 ---
 
+## Report
+
+For more information, the full project report is available in this repository: [Project_Report_Broker_vs_Owner_Agents_Intelligents.pdf](Project_Report_Broker_vs_Owner_Agents_Intelligents.pdf)
+
+---
+
 ## Author
 
 [Thomas Gourmelen](https://github.com/thmsgo18)
