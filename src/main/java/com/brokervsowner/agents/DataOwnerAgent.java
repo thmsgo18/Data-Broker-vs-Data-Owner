@@ -1,36 +1,36 @@
-package com.brokenvsowner.agents;
+package com.brokervsowner.agents;
 
-import com.brokenvsowner.api.RaisonApiClient;
-import com.brokenvsowner.behaviours.DataOwnerBehaviour;
-import com.brokenvsowner.config.NegotiationConfig;
-import com.brokenvsowner.database.DatasetDatabase;
-import com.brokenvsowner.model.DataOffer;
+import com.brokervsowner.api.RaisonApiClient;
+import com.brokervsowner.behaviours.DataOwnerBehaviour;
+import com.brokervsowner.database.DatasetDatabase;
+import com.brokervsowner.model.DataOffer;
 import jade.core.Agent;
-import jade.core.behaviours.WakerBehaviour;
+import jade.core.behaviours.CyclicBehaviour;
 import jade.domain.DFService;
 import jade.domain.FIPAAgentManagement.DFAgentDescription;
 import jade.domain.FIPAAgentManagement.ServiceDescription;
 import jade.domain.FIPAException;
 
+import java.io.IOException;
+
 /**
  * JADE agent representing the data owner.
  * Selects a dataset offer (by index or randomly), registers itself as a
- * "data-owner" service in the DF, then starts
- * {@link com.brokenvsowner.behaviours.DataOwnerBehaviour} after a short delay
- * to allow the JADE Sniffer to be activated.
+ * "data-owner" service in the DF, then waits for {@link #startSignal} to be
+ * set to {@code true} before launching
+ * {@link com.brokervsowner.behaviours.DataOwnerBehaviour}.
  *
  * <p>Optional argument: {@code args[0]} (Integer) — index of the offer to use.
- * If absent, an offer is selected randomly from {@link com.brokenvsowner.database.DatasetDatabase}.
+ * If absent, an offer is selected randomly from {@link com.brokervsowner.database.DatasetDatabase}.
  */
 public class DataOwnerAgent extends Agent {
+
+    /** Set to true from MainContainer to trigger the start of the negotiation. */
+    public static volatile boolean startSignal = false;
 
     private RaisonApiClient raisonClient;
     private DataOffer selectedOffer;
 
-    /**
-     * Initialises the agent: selects an offer, creates the Raison client,
-     * registers the DF service, and schedules the negotiation behaviour.
-     */
     @Override
     protected void setup() {
         System.out.println("[DataOwner] Agent started: " + getAID().getName());
@@ -46,18 +46,21 @@ public class DataOwnerAgent extends Agent {
             System.out.println("[DataOwner] Offer selected randomly: " + selectedOffer);
         }
 
-        // Initialize the Raison API client (PRJ31775 = DataOwner)
-        raisonClient = new RaisonApiClient("PRJ31775");
+        raisonClient = new RaisonApiClient(RaisonApiClient.loadProperty("raison.owner.project.id"));
 
         registerService();
 
-        // Delay before starting negotiation (to allow activating the Sniffer in the GUI)
-        System.out.println("[DataOwner] Negotiation starts in " + (NegotiationConfig.STARTUP_DELAY_MS / 1000) + "s -- activate the Sniffer now!");
-        addBehaviour(new WakerBehaviour(this, NegotiationConfig.STARTUP_DELAY_MS) {
+        // Wait for the user to press Enter in the terminal before starting
+        addBehaviour(new CyclicBehaviour(this) {
             @Override
-            protected void onWake() {
-                System.out.println("[DataOwner] Starting negotiation.");
-                myAgent.addBehaviour(new DataOwnerBehaviour(myAgent, selectedOffer, raisonClient));
+            public void action() {
+                if (DataOwnerAgent.startSignal) {
+                    System.out.println("[DataOwner] Starting negotiation.");
+                    myAgent.addBehaviour(new DataOwnerBehaviour(myAgent, selectedOffer, raisonClient));
+                    myAgent.removeBehaviour(this);
+                } else {
+                    block(100);
+                }
             }
         });
     }
@@ -78,11 +81,13 @@ public class DataOwnerAgent extends Agent {
         }
     }
 
-    /** Deregisters from the DF and shuts down the JADE platform. */
+    /** Deregisters from the DF, waits for user confirmation, then shuts down the platform. */
     @Override
     protected void takeDown() {
         try { DFService.deregister(this); } catch (FIPAException e) { e.printStackTrace(); }
-        System.out.println("[DataOwner] Agent stopped. Shutting down platform...");
+        System.out.println("[DataOwner] Agent stopped.");
+        System.out.println("\nPress Enter to quit.");
+        try { System.in.read(); } catch (IOException ignored) {}
         jade.core.Runtime.instance().shutDown();
         System.exit(0);
     }

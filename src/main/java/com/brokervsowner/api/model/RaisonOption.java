@@ -1,4 +1,4 @@
-package com.brokenvsowner.api.model;
+package com.brokervsowner.api.model;
 
 /** Represents a Raison option (a possible decision) identified by its ID. */
 public class RaisonOption {

@@ -1,6 +1,6 @@
-package com.brokenvsowner.api;
+package com.brokervsowner.api;
 
-import com.brokenvsowner.api.model.*;
+import com.brokervsowner.api.model.*;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import okhttp3.*;
@@ -35,14 +35,18 @@ public class RaisonApiClient {
     }
 
     private static String loadApiKey() {
+        return loadProperty("raison.api.key");
+    }
+
+    public static String loadProperty(String key) {
         Properties props = new Properties();
         try (FileInputStream fis = new FileInputStream(CONFIG_FILE)) {
             props.load(fis);
-            String key = props.getProperty("raison.api.key");
-            if (key == null || key.isBlank()) {
-                throw new RuntimeException("raison.api.key not found in " + CONFIG_FILE);
+            String value = props.getProperty(key);
+            if (value == null || value.isBlank()) {
+                throw new RuntimeException(key + " not found in " + CONFIG_FILE);
             }
-            return key;
+            return value;
         } catch (IOException e) {
             throw new RuntimeException("Cannot read " + CONFIG_FILE + ". Create it from config.properties.example.", e);
         }

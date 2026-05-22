@@ -1,13 +1,16 @@
-package com.brokenvsowner;
+package com.brokervsowner;
 
-import com.brokenvsowner.config.NegotiationConfig;
-import com.brokenvsowner.database.DatasetDatabase;
+import com.brokervsowner.agents.DataOwnerAgent;
+import com.brokervsowner.config.NegotiationConfig;
+import com.brokervsowner.database.DatasetDatabase;
 import jade.core.Profile;
 import jade.core.ProfileImpl;
 import jade.core.Runtime;
 import jade.wrapper.AgentContainer;
 import jade.wrapper.AgentController;
 import jade.wrapper.StaleProxyException;
+
+import java.io.IOException;
 
 /**
  * Entry point of the JADE platform.
@@ -16,17 +19,16 @@ import jade.wrapper.StaleProxyException;
 public class MainContainer {
 
     /**
-     * Configures negotiation parameters, prints the dataset catalog,
-     * starts the JADE platform, and launches both agents.
+     * Configures negotiation parameters, starts the JADE platform, launches both
+     * agents, then waits for the user to press Enter before starting the negotiation.
      *
      * @param args unused
      */
     public static void main(String[] args) {
 
         // Negotiation configuration
-        NegotiationConfig.MAX_ROUNDS                    = 5;      // max rounds
-        NegotiationConfig.PRICE_REDUCTION_STEP_PERCENT  = 0.10;   // 10% per round
-NegotiationConfig.STARTUP_DELAY_MS              = 10_000; // 10s to activate Sniffer
+        NegotiationConfig.MAX_ROUNDS                   = 5;    // max rounds
+        NegotiationConfig.PRICE_REDUCTION_STEP_PERCENT = 0.10; // 10% per round
 
         // Display available datasets
         DatasetDatabase.printAll();
@@ -45,20 +47,24 @@ NegotiationConfig.STARTUP_DELAY_MS              = 10_000; // 10s to activate Sni
             // Example: new Object[]{2} to force dataset at index 2
             AgentController dataOwner = mainContainer.createNewAgent(
                     "DataOwner",
-                    "com.brokenvsowner.agents.DataOwnerAgent",
+                    "com.brokervsowner.agents.DataOwnerAgent",
                     new Object[]{}  // random selection
             );
 
             AgentController dataBroker = mainContainer.createNewAgent(
                     "DataBroker",
-                    "com.brokenvsowner.agents.DataBrokerAgent",
+                    "com.brokervsowner.agents.DataBrokerAgent",
                     new Object[]{}
             );
 
             dataBroker.start();
             dataOwner.start();
 
-            System.out.println("JADE platform started. Negotiation in progress...\n");
+            System.out.println("JADE started. Go to Tools > Start Sniffer, then sniff both agents.");
+            System.out.println("Press Enter when ready to start the negotiation...");
+            try { System.in.read(); } catch (IOException ignored) {}
+
+            DataOwnerAgent.startSignal = true;
 
         } catch (StaleProxyException e) {
             e.printStackTrace();

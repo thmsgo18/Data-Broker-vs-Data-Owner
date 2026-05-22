@@ -1,4 +1,4 @@
-package com.brokenvsowner.model;
+package com.brokervsowner.model;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;

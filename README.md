@@ -27,7 +27,7 @@ Neither agent follows hardcoded negotiation rules. Instead, each one calls its o
 
 | Agent | Goal |
 |-------|------|
-| **Data Owner** | Sell at the highest price with the longest contract, never below its floor price |
+| **Data Owner** | Sell at the highest price with the longest contract duration |
 | **Data Broker** | Acquire high-quality data at the lowest cost, within its maximum budget |
 
 ---
@@ -37,10 +37,10 @@ Neither agent follows hardcoded negotiation rules. Instead, each one calls its o
 ```
 Broken-vs-Owner/
 ├── src/
-│   ├── main/java/com/brokenvsowner/
+│   ├── main/java/com/brokervsowner/
 │   │   ├── MainContainer.java           # JADE platform launcher
 │   │   ├── config/
-│   │   │   └── NegotiationConfig.java   # Negotiation parameters (rounds, step, budget)
+│   │   │   └── NegotiationConfig.java   # Negotiation parameters (rounds, step, delay)
 │   │   ├── agents/
 │   │   │   ├── DataOwnerAgent.java      # Data Owner agent
 │   │   │   └── DataBrokerAgent.java     # Data Broker agent
@@ -55,17 +55,17 @@ Broken-vs-Owner/
 │   │   └── api/
 │   │       ├── RaisonApiClient.java     # rAIson REST API client
 │   │       └── model/                   # API request and response models
-│   └── test/java/com/brokenvsowner/
+│   └── test/java/com/brokervsowner/
 │       ├── model/
 │       │   ├── DatasetTest.java         # Quality score boundary tests (34 tests)
-│       │   └── DataOfferTest.java       # Price/duration negotiation tests (29 tests)
+│       │   └── DataOfferTest.java       # Price/duration negotiation tests (20 tests)
 │       ├── database/
 │       │   └── DatasetDatabaseTest.java # Catalog access and index tests (10 tests)
 │       └── api/model/
 │           └── RaisonElementTest.java   # API model tests (7 tests)
 ├── lib/
 │   └── jade.jar                         # JADE framework (not committed, see setup)
-├── config.properties                    # API credentials (not committed, in .gitignore)
+├── config.properties                    # API key + project IDs (not committed, in .gitignore)
 ├── config.properties.example            # Credentials template
 └── pom.xml
 ```
@@ -105,7 +105,7 @@ The Data Broker calls its rAIson project with the offer parameters. Based on pri
 | `negotiate_duration` | The duration is unsuitable. Broker requests a change. |
 
 **Step 3 Owner reasoning**
-When the broker negotiates, the Data Owner calls its own rAIson project with its constraints (floor price, minimum duration). rAIson outputs:
+When the broker negotiates, the Data Owner calls its own rAIson project with the current offer parameters. rAIson outputs:
 
 | Decision | Meaning |
 |----------|---------|
@@ -137,16 +137,16 @@ Quality classes: **High** >= 7 / **Medium** [4, 7) / **Low** < 4
 
 ## Dataset Catalog
 
-| # | Name | Quality | Initial Price | Floor Price | Duration | Expected outcome |
-|---|------|---------|--------------|-------------|----------|-----------------|
-| 0 | Web Analytics Aggregated | 6.4 | 700 EUR | 300 EUR | 6 months | Direct accept |
-| 1 | Financial Analytics Premium | 10.0 | 1,750 EUR | 800 EUR | 9 months | Deal at round 3 |
-| 2 | Customer Behavior 2025 | 9.6 | 1,800 EUR | 900 EUR | 6 months | Deal at round 3 |
-| 3 | Market Research Q3 2025 | 6.0 | 1,700 EUR | 700 EUR | 6 months | Deal at round 3 |
-| 4 | Healthcare Synthetic Records | 8.8 | 2,000 EUR | 1,000 EUR | 9 months | Deal at round 4 |
-| 5 | Social Media Intelligence | 8.4 | 1,950 EUR | 900 EUR | 12 months | Deal at round 4 |
-| 6 | E-commerce Product Catalog | 6.8 | 1,900 EUR | 800 EUR | 6 months | Deal at round 4 |
-| 7 | Healthcare Records Premium | 8.8 | 3,500 EUR | 2,500 EUR | unlimited | No deal (floor > MaxNeg) |
+| # | Name | Quality | Initial Price | Duration | Expected outcome |
+|---|------|---------|--------------|----------|-----------------|
+| 0 | Web Analytics Aggregated | 6.4 | 1,200 EUR | 6 months | Direct accept |
+| 1 | Customer Behavior 2025 | 9.6 | 2,300 EUR | 9 months | Deal at round 3 |
+| 2 | Financial Analytics Premium | 10.0 | 2,400 EUR | 6 months | Deal at round 3 |
+| 3 | Market Research Q3 2025 | 6.0 | 2,500 EUR | 6 months | Deal at round 3 |
+| 4 | Healthcare Synthetic Records | 8.8 | 2,600 EUR | 9 months | Deal at round 4 |
+| 5 | Social Media Intelligence | 8.4 | 2,700 EUR | 12 months | Deal at round 4 |
+| 6 | E-commerce Product Catalog | 6.8 | 2,800 EUR | 6 months | Deal at round 4 |
+| 7 | Healthcare Records Premium | 8.8 | 4,000 EUR | unlimited | High initial price |
 
 ---
 
@@ -195,33 +195,28 @@ raison.api.key=YOUR_API_KEY_HERE
 
 **4. Set your rAIson project IDs**
 
-In `DataOwnerAgent.java`:
-```java
-raisonClient = new RaisonApiClient("PRJ_OWNER_ID");
-```
-In `DataBrokerAgent.java`:
-```java
-raisonClient = new RaisonApiClient("PRJ_BROKER_ID");
+In `config.properties`:
+```properties
+raison.owner.project.id=YOUR_OWNER_PROJECT_ID
+raison.broker.project.id=YOUR_BROKER_PROJECT_ID
 ```
 
 **5. Adjust negotiation parameters** in `MainContainer.java`:
 ```java
-NegotiationConfig.MAX_ROUNDS                    = 5;      // maximum number of rounds
-NegotiationConfig.PRICE_REDUCTION_STEP_PERCENT  = 0.10;   // 10% price reduction per round
-NegotiationConfig.DEFAULT_MAX_NEGOTIATION_PRICE = 1500.0; // broker budget ceiling (EUR)
-NegotiationConfig.STARTUP_DELAY_MS              = 10_000; // startup delay in milliseconds
+NegotiationConfig.MAX_ROUNDS                   = 5;    // maximum number of rounds
+NegotiationConfig.PRICE_REDUCTION_STEP_PERCENT = 0.10; // 10% price reduction per round
 ```
 
 ---
 
 ## Tests
 
-The project includes a JUnit 5 test suite covering the core business logic (80 tests, 0 failures). The JADE behaviours and the rAIson HTTP client are not unit-tested as they require a live JADE runtime and a network connection.
+The project includes a JUnit 5 test suite covering the core business logic (71 tests, 0 failures). The JADE behaviours and the rAIson HTTP client are not unit-tested as they require a live JADE runtime and a network connection.
 
 | Test class | Tests | What is covered |
 |------------|-------|-----------------|
 | `DatasetTest` | 34 | All boundary values of `calculateQualityScore()` for each metric (freshness, origin, volume, granularity), and every dataset in the catalog |
-| `DataOfferTest` | 29 | `lowerPrice()` (step, floor clamping), `reduceDuration()` (full tier sequence, min-duration constraint), Raison mappings, labels |
+| `DataOfferTest` | 20 | `lowerPrice()` (step, multiple reductions), `reduceDuration()` (full tier sequence), Raison mappings, labels |
 | `DatasetDatabaseTest` | 10 | Valid and invalid index access, expected names/prices, `getRandomOffer()` |
 | `RaisonElementTest` | 7 | Construction, `addParameter()` (list creation, multiple additions, string values) |
 
@@ -237,11 +232,39 @@ mvn test
 mvn compile exec:java
 ```
 
-The JADE GUI will open automatically. To monitor message exchanges between agents, go to **Tools > Start Sniffer**, then right-click each agent and select **Sniff this agent**. A 10-second startup delay gives you time to set this up before the negotiation begins.
+**Step 1 — JADE starts, negotiation is paused**
 
-To force a specific dataset instead of random selection, pass its index as an agent argument in `MainContainer.java`:
+The JADE GUI opens and the dataset catalog is printed in the terminal. The program then prints:
+
+```
+JADE started. Go to Tools > Start Sniffer, then sniff both agents.
+Press Enter when ready to start the negotiation...
+```
+
+The negotiation has not started yet. Take the time you need to set up the Sniffer:
+1. In the JADE GUI, go to **Tools > Start Sniffer**
+2. Right-click on **DataOwner** → *Sniff this agent*
+3. Right-click on **DataBroker** → *Sniff this agent*
+
+**Step 2 — Start the negotiation**
+
+Press **Enter** in the terminal. The negotiation begins immediately and the exchange of ACL messages appears in the Sniffer.
+
+**Step 3 — Read the results, then quit**
+
+When the negotiation ends (deal or failure), the terminal prints the final result and waits:
+
+```
+Press Enter to quit.
+```
+
+The JADE GUI and Sniffer stay open. Take as long as you need to inspect the messages. Press **Enter** to shut everything down.
+
+---
+
+**To force a specific dataset** instead of random selection, pass its index as an argument in `MainContainer.java`:
 ```java
-new Object[]{0}  // dataset index 0 Customer Behavior 2025
+new Object[]{0}  // dataset index 0 Web Analytics Aggregated
 ```
 
 ---

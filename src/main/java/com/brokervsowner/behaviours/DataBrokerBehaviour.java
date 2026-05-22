@@ -1,9 +1,9 @@
-package com.brokenvsowner.behaviours;
+package com.brokervsowner.behaviours;
 
-import com.brokenvsowner.api.RaisonApiClient;
-import com.brokenvsowner.api.model.RaisonElement;
-import com.brokenvsowner.api.model.RaisonOption;
-import com.brokenvsowner.api.model.RaisonResult;
+import com.brokervsowner.api.RaisonApiClient;
+import com.brokervsowner.api.model.RaisonElement;
+import com.brokervsowner.api.model.RaisonOption;
+import com.brokervsowner.api.model.RaisonResult;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -19,14 +19,14 @@ import java.util.List;
  * Cyclic behaviour of the DataBroker agent.
  *
  * <p>Waits for an ACL {@code REQUEST} from the DataOwner containing a JSON offer
- * (price, quality, duration, round). Calls the Raison API (PRJ31825) to decide
+ * (price, quality, duration, round). Calls the Raison API to decide
  * whether to accept, reject, or request a price or duration concession, then
  * replies with an ACL {@code INFORM} carrying the decision.
  * If the DataOwner sends a {@code REFUSE}, the negotiation ends and the agent stops.
  */
 public class DataBrokerBehaviour extends CyclicBehaviour {
 
-    // --- Raison IDs PRJ31825 (DataBroker) ---
+    // --- Raison element and option IDs (DataBroker project) ---
     private static final String ELM_GET_OFFER = "OPT416768"; // get an offer (no parameter)
     private static final String ELM_PRICE     = "OPT416818"; // price(Price)
     private static final String ELM_QUALITY   = "OPT416868"; // quality(Quality)
@@ -46,7 +46,7 @@ public class DataBrokerBehaviour extends CyclicBehaviour {
 
     /**
      * @param agent        the hosting DataBroker agent
-     * @param raisonClient configured Raison API client (PRJ31825)
+     * @param raisonClient configured Raison API client
      */
     public DataBrokerBehaviour(Agent agent, RaisonApiClient raisonClient) {
         super(agent);
@@ -56,8 +56,7 @@ public class DataBrokerBehaviour extends CyclicBehaviour {
     @Override
     public void action() {
         if (state == STATE_DONE) {
-            System.out.println("\n[DataBroker] Negotiation complete. Shutting down in 10 seconds...");
-            try { Thread.sleep(10_000); } catch (InterruptedException ignored) {}
+            System.out.println("\n[DataBroker] Negotiation complete.");
             myAgent.doDelete();
             return;
         }

@@ -1,11 +1,11 @@
-package com.brokenvsowner.behaviours;
+package com.brokervsowner.behaviours;
 
-import com.brokenvsowner.api.RaisonApiClient;
-import com.brokenvsowner.api.model.RaisonElement;
-import com.brokenvsowner.api.model.RaisonOption;
-import com.brokenvsowner.api.model.RaisonResult;
-import com.brokenvsowner.config.NegotiationConfig;
-import com.brokenvsowner.model.DataOffer;
+import com.brokervsowner.api.RaisonApiClient;
+import com.brokervsowner.api.model.RaisonElement;
+import com.brokervsowner.api.model.RaisonOption;
+import com.brokervsowner.api.model.RaisonResult;
+import com.brokervsowner.config.NegotiationConfig;
+import com.brokervsowner.model.DataOffer;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import jade.core.AID;
@@ -31,16 +31,14 @@ import java.util.List;
  * </ul>
  *
  * <p>When the broker requests a price or duration concession, the DataOwner consults
- * the Raison API (PRJ31775) to decide whether to comply or reject the negotiation.
+ * the Raison API to decide whether to comply or reject the negotiation.
  */
 public class DataOwnerBehaviour extends CyclicBehaviour {
 
-    // --- Raison IDs PRJ31775 (DataOwner) ---
+    // --- Raison element and option IDs (DataOwner project) ---
     private static final String ELM_BROKER_DECISION  = "OPT422118"; // broker_decision(Decision)
     private static final String ELM_INITIAL_PRICE    = "OPT422168"; // initial_price(Price)
     private static final String ELM_INITIAL_DURATION = "OPT422218"; // initial_duration(Duration)
-    private static final String ELM_FLOOR_PRICE      = "OPT422268"; // floor_price(FloorPrice)
-    private static final String ELM_MIN_DURATION     = "OPT422318"; // min_duration(MinDuration)
 
     private static final String OPT_REJECT_NEG  = "OPT423618"; // reject the negotiation
     private static final String OPT_CHANGE_DUR  = "OPT423568"; // change the duration
@@ -62,7 +60,7 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
     /**
      * @param agent        the hosting DataOwner agent
      * @param offer        the dataset offer to negotiate
-     * @param raisonClient configured Raison API client (PRJ31775)
+     * @param raisonClient configured Raison API client
      */
     public DataOwnerBehaviour(Agent agent, DataOffer offer, RaisonApiClient raisonClient) {
         super(agent);
@@ -76,8 +74,7 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
             case STATE_SEND_OFFER:    sendOffer();       break;
             case STATE_WAIT_RESPONSE: waitForResponse(); break;
             case STATE_DONE:
-                System.out.println("\n[DataOwner] Negotiation complete. Shutting down in 10 seconds...");
-                try { Thread.sleep(10_000); } catch (InterruptedException ignored) {}
+                System.out.println("\n[DataOwner] Negotiation complete.");
                 myAgent.doDelete();
                 break;
         }
@@ -123,8 +120,8 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
         System.out.println("\n[DataOwner] ------------------------------------------");
         System.out.printf("[DataOwner] Offer sent (round %d/%d)%n", round, NegotiationConfig.MAX_ROUNDS);
         System.out.printf("[DataOwner]   Dataset  : %s%n", offer.getDataset().getName());
-        System.out.printf("[DataOwner]   Price    : %.0f EUR (floor: %.0f EUR)%n", offer.getCurrentPrice(), offer.getFloorPrice());
-        System.out.printf("[DataOwner]   Duration : %s (min: %s)%n", offer.getDurationLabel(), offer.getMinDurationLabel());
+        System.out.printf("[DataOwner]   Price    : %.0f EUR%n", offer.getCurrentPrice());
+        System.out.printf("[DataOwner]   Duration : %s%n", offer.getDurationLabel());
         System.out.printf("[DataOwner]   Quality  : %.1f/10%n", offer.getQualityScore());
 
         state = STATE_WAIT_RESPONSE;
@@ -256,15 +253,6 @@ public class DataOwnerBehaviour extends CyclicBehaviour {
         RaisonElement durEl = new RaisonElement(ELM_INITIAL_DURATION);
         durEl.addParameter("Duration", durValue);
         elements.add(durEl);
-
-        RaisonElement floorEl = new RaisonElement(ELM_FLOOR_PRICE);
-        floorEl.addParameter("FloorPrice", (int) offer.getFloorPrice());
-        elements.add(floorEl);
-
-        Object minDurValue = offer.getMinDurationMonths() == -1 ? 23 : offer.getMinDurationForRaison();
-        RaisonElement minDurEl = new RaisonElement(ELM_MIN_DURATION);
-        minDurEl.addParameter("MinDuration", minDurValue);
-        elements.add(minDurEl);
 
         return elements;
     }

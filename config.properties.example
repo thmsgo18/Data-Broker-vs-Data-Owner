@@ -1,1 +1,3 @@
 raison.api.key=YOUR_API_KEY_HERE
+raison.owner.project.id=YOUR_OWNER_PROJECT_ID
+raison.broker.project.id=YOUR_BROKER_PROJECT_ID

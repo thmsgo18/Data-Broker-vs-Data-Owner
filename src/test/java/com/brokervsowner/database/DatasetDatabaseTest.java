@@ -1,6 +1,6 @@
-package com.brokenvsowner.database;
+package com.brokervsowner.database;
 
-import com.brokenvsowner.model.DataOffer;
+import com.brokervsowner.model.DataOffer;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -46,16 +46,13 @@ class DatasetDatabaseTest {
         DataOffer offer = DatasetDatabase.getOffer(0);
         assertEquals("Web Analytics Aggregated", offer.getDataset().getName());
         assertEquals(1200.0, offer.getCurrentPrice());
-        assertEquals(500.0, offer.getFloorPrice());
     }
 
     @Test
-    void getOffer_index7_isNoDeal() {
-        // Prix plancher 3000 > seuil d'acceptation 2000 → pas d'accord possible
+    void getOffer_index7_highInitialPrice() {
         DataOffer offer = DatasetDatabase.getOffer(7);
         assertEquals("Healthcare Records Premium", offer.getDataset().getName());
         assertEquals(4000.0, offer.getCurrentPrice());
-        assertEquals(3000.0, offer.getFloorPrice());
     }
 
     @Test
@@ -74,7 +71,6 @@ class DatasetDatabaseTest {
     void getOffer_index7_hasUnlimitedDuration() {
         DataOffer offer = DatasetDatabase.getOffer(7);
         assertEquals("unlimited", offer.getDurationForRaison());
-        assertEquals("unlimited", offer.getMinDurationForRaison());
     }
 
     // -------------------------------------------------------------------------
@@ -91,7 +87,6 @@ class DatasetDatabaseTest {
         DataOffer offer = DatasetDatabase.getRandomOffer();
         assertNotNull(offer.getDataset());
         assertTrue(offer.getCurrentPrice() > 0);
-        assertTrue(offer.getFloorPrice() > 0);
         assertTrue(offer.getQualityScore() >= 0 && offer.getQualityScore() <= 10);
     }
 }

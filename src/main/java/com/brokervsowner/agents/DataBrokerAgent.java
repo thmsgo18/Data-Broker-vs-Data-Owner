@@ -1,7 +1,7 @@
-package com.brokenvsowner.agents;
+package com.brokervsowner.agents;
 
-import com.brokenvsowner.api.RaisonApiClient;
-import com.brokenvsowner.behaviours.DataBrokerBehaviour;
+import com.brokervsowner.api.RaisonApiClient;
+import com.brokervsowner.behaviours.DataBrokerBehaviour;
 import jade.core.Agent;
 import jade.domain.DFService;
 import jade.domain.FIPAAgentManagement.DFAgentDescription;
@@ -11,7 +11,7 @@ import jade.domain.FIPAException;
 /**
  * JADE agent representing the data broker.
  * Registers itself as a "data-broker" service in the DF, then runs
- * {@link com.brokenvsowner.behaviours.DataBrokerBehaviour} to evaluate
+ * {@link com.brokervsowner.behaviours.DataBrokerBehaviour} to evaluate
  * offers from the DataOwner using the Raison reasoning API.
  */
 public class DataBrokerAgent extends Agent {
@@ -26,7 +26,7 @@ public class DataBrokerAgent extends Agent {
     protected void setup() {
         System.out.println("[DataBroker] Agent started: " + getAID().getName());
 
-        raisonClient = new RaisonApiClient("PRJ31825");
+        raisonClient = new RaisonApiClient(RaisonApiClient.loadProperty("raison.broker.project.id"));
 
         registerService();
 

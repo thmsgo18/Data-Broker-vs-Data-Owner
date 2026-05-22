@@ -1,4 +1,4 @@
-package com.brokenvsowner.model;
+package com.brokervsowner.model;
 
 /**
  * Represents a dataset with its quality characteristics.

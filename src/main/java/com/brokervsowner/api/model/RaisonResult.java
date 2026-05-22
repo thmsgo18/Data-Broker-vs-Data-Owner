@@ -1,4 +1,4 @@
-package com.brokenvsowner.api.model;
+package com.brokervsowner.api.model;
 
 import java.util.List;
 
